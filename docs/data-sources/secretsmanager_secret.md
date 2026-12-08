@@ -22,13 +22,14 @@ data "aws_secretsmanager_secret" "example" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name of the secret.
+* `arn` - (Optional) The ARN of the secret. Conflicts with `name`.
+* `name` - (Optional) The name of the secret. Conflicts with `arn`.
 
 ## Attribute Reference
 
 In addition to all arguments above, the following attributes are exported:
 
-* `id` - The unique identifier (UUID) of the secret.
-* `secret_id` - The unique identifier (UUID) of the secret.
+* `id` - The ARN of the secret.
+* `arn` - The ARN of the secret.
 * `description` - The description of the secret.
 * `kms_key_id` - The ARN or alias of the KMS key used to encrypt the secret value.

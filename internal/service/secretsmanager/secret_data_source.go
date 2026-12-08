@@ -1,6 +1,7 @@
 package secretsmanager
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/hashicorp/aws-sdk-go-base/v2/awsv1shim/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 )
 
 func DataSourceSecret() *schema.Resource {
@@ -16,12 +18,12 @@ func DataSourceSecret() *schema.Resource {
 		Read: dataSourceSecretRead,
 
 		Schema: map[string]*schema.Schema{
-			// "arn": {
-			// 	Type:         schema.TypeString,
-			// 	Optional:     true,
-			// 	Computed:     true,
-			// 	ValidateFunc: verify.ValidARN,
-			// },
+			"arn": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: verify.ValidARN,
+			},
 			"description": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -32,7 +34,8 @@ func DataSourceSecret() *schema.Resource {
 			},
 			"name": {
 				Type:     schema.TypeString,
-				Required: true,
+				Optional: true,
+				Computed: true,
 			},
 			// "policy": {
 			// 	Type:     schema.TypeString,
@@ -66,10 +69,6 @@ func DataSourceSecret() *schema.Resource {
 			// 	Computed: true,
 			// 	Elem:     &schema.Schema{Type: schema.TypeString},
 			// },
-			"secret_id": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
 		},
 	}
 }
@@ -78,22 +77,20 @@ func dataSourceSecretRead(d *schema.ResourceData, meta interface{}) error {
 	conn := meta.(*conns.AWSClient).SecretsManagerConn
 	// ignoreTagsConfig := meta.(*conns.AWSClient).IgnoreTagsConfig
 
-	// var secretID string
-	// if v, ok := d.GetOk("arn"); ok {
-	// 	secretID = v.(string)
-	// }
-	// if v, ok := d.GetOk("name"); ok {
-	// 	if secretID != "" {
-	// 		return errors.New("specify only arn or name")
-	// 	}
-	// 	secretID = v.(string)
-	// }
-	//
-	// if secretID == "" {
-	// 	return errors.New("must specify either arn or name")
-	// }
+	var secretID string
+	if v, ok := d.GetOk("arn"); ok {
+		secretID = v.(string)
+	}
+	if v, ok := d.GetOk("name"); ok {
+		if secretID != "" {
+			return errors.New("specify only arn or name")
+		}
+		secretID = v.(string)
+	}
 
-	secretID := d.Get("name").(string)
+	if secretID == "" {
+		return errors.New("must specify either arn or name")
+	}
 
 	input := &secretsmanager.DescribeSecretInput{
 		SecretId: aws.String(secretID),
@@ -108,12 +105,12 @@ func dataSourceSecretRead(d *schema.ResourceData, meta interface{}) error {
 		return fmt.Errorf("error reading Secrets Manager Secret: %w", err)
 	}
 
-	if output.Name == nil {
+	if output.ARN == nil {
 		return fmt.Errorf("Secrets Manager Secret %q not found", secretID)
 	}
 
-	d.SetId(aws.StringValue(output.SecretId))
-	// d.Set("arn", output.ARN)
+	d.SetId(aws.StringValue(output.ARN))
+	d.Set("arn", output.ARN)
 	d.Set("description", output.Description)
 	d.Set("kms_key_id", output.KmsKeyId)
 	d.Set("name", output.Name)
@@ -145,7 +142,6 @@ func dataSourceSecretRead(d *schema.ResourceData, meta interface{}) error {
 	// if err := d.Set("tags", KeyValueTags(output.Tags).IgnoreAWS().IgnoreConfig(ignoreTagsConfig).Map()); err != nil {
 	// 	return fmt.Errorf("error setting tags: %w", err)
 	// }
-	d.Set("secret_id", output.SecretId)
 
 	return nil
 }

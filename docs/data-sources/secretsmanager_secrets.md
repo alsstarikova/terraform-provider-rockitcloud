@@ -28,7 +28,7 @@ The following arguments are supported:
 
 The `filter` configuration block supports the following arguments:
 
-* `key` - (Required) The filter key. Valid values are `name`, `description`, `all`.
+* `name` - (Required) The filter name. Valid values are `name`, `description`, `all`.
 * `values` - (Required) Set of values that are accepted for the given filter key.
 
 ## Attribute Reference
@@ -36,4 +36,5 @@ The `filter` configuration block supports the following arguments:
 In addition to all arguments above, the following attributes are exported:
 
 * `id` - The region of the secrets.
+* `arns` - Set of ARNs of the secrets.
 * `names` - Set of names of the secrets.

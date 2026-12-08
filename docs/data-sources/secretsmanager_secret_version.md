@@ -35,13 +35,14 @@ The following arguments are supported:
 
 * `secret_id` - (Required) The ID (UUID) or name of the secret.
 * `version_id` - (Optional) The unique identifier (UUID) of the version to retrieve. If not specified, the version with the `version_stage` label is retrieved.
-* `version_stage` - (Optional) The staging label of the version to retrieve. Defaults to `CLOUDCURRENT`.
+* `version_stage` - (Optional) The staging label of the version to retrieve. Defaults to `AWSCURRENT`.
 
 ## Attribute Reference
 
 In addition to all arguments above, the following attributes are exported:
 
 * `id` - The identifier of the version, in the format `secret_id|version`.
+* `arn` - The ARN of the secret version.
 * `secret_string` - The string value of the secret.
 * `secret_binary` - The binary value of the secret, base64-encoded.
 * `version_stages` - A list of staging labels attached to the version.

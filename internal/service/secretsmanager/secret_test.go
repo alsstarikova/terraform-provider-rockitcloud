@@ -2,6 +2,7 @@ package secretsmanager_test
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/aws/aws-sdk-go/service/secretsmanager"
@@ -35,7 +36,7 @@ func TestAccSecretsManagerSecret_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "name", rName),
 					resource.TestCheckResourceAttr(resourceName, "name_prefix", ""),
 					resource.TestCheckResourceAttr(resourceName, "recovery_window_in_days", "30"),
-					resource.TestCheckResourceAttrSet(resourceName, "secret_id"),
+					resource.TestMatchResourceAttr(resourceName, "arn", regexp.MustCompile(`^arn:c2:secretsmanager:[^:]+:[^:]+:secret:[0-9a-f-]{36}$`)),
 				),
 			},
 			{

@@ -141,7 +141,7 @@ resource "aws_secretsmanager_secret" "test" {
 resource "aws_secretsmanager_secret_version" "test" {
   secret_id      = aws_secretsmanager_secret.test.id
   secret_string  = "test-string"
-  version_stages = ["test-stage", "CLOUDCURRENT"]
+  version_stages = ["test-stage", "AWSCURRENT"]
 }
 
 data "aws_secretsmanager_secret_version" "test" {

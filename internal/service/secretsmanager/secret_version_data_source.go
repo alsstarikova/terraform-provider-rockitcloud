@@ -20,10 +20,10 @@ func DataSourceSecretVersion() *schema.Resource {
 		Read: dataSourceSecretVersionRead,
 
 		Schema: map[string]*schema.Schema{
-			// "arn": {
-			// 	Type:     schema.TypeString,
-			// 	Computed: true,
-			// },
+			"arn": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"secret_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -46,7 +46,7 @@ func DataSourceSecretVersion() *schema.Resource {
 			"version_stage": {
 				Type:     schema.TypeString,
 				Optional: true,
-				Default:  "CLOUDCURRENT",
+				Default:  "AWSCURRENT",
 			},
 			"version_stages": {
 				Type:     schema.TypeSet,
@@ -118,7 +118,7 @@ func dataSourceSecretVersionRead(d *schema.ResourceData, meta interface{}) error
 	d.Set("secret_id", secretID)
 	d.Set("secret_string", output.SecretString)
 	d.Set("version_id", output.VersionId)
-	// d.Set("arn", output.ARN)
+	d.Set("arn", output.ARN)
 	d.Set("secret_binary", verify.Base64Encode(output.SecretBinary))
 
 	if err := d.Set("version_stages", flex.FlattenStringList(output.VersionStages)); err != nil {

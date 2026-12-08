@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/generate/namevaluesfilters"
 )
 
 func DataSourceSecrets() *schema.Resource {
@@ -19,7 +20,7 @@ func DataSourceSecrets() *schema.Resource {
 				Optional: true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
-						"key": {
+						"name": {
 							Type:     schema.TypeString,
 							Required: true,
 							ValidateFunc: validation.StringInSlice([]string{
@@ -41,11 +42,11 @@ func DataSourceSecrets() *schema.Resource {
 				Optional: true,
 				Default:  false,
 			},
-			// "arns": {
-			// 	Type:     schema.TypeSet,
-			// 	Computed: true,
-			// 	Elem:     &schema.Schema{Type: schema.TypeString},
-			// },
+			"arns": {
+				Type:     schema.TypeSet,
+				Computed: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
 			"names": {
 				Type:     schema.TypeSet,
 				Computed: true,
@@ -71,18 +72,7 @@ func dataSourceSecretsRead(d *schema.ResourceData, meta interface{}) error {
 	input := &secretsmanager.ListSecretsInput{}
 
 	if v, ok := d.GetOk("filter"); ok {
-		var filters []*secretsmanager.Filter
-		for _, f := range v.(*schema.Set).List() {
-			m := f.(map[string]interface{})
-			filter := &secretsmanager.Filter{
-				Key: aws.String(m["key"].(string)),
-			}
-			for _, val := range m["values"].(*schema.Set).List() {
-				filter.Values = append(filter.Values, aws.String(val.(string)))
-			}
-			filters = append(filters, filter)
-		}
-		input.Filters = filters
+		input.Filters = namevaluesfilters.New(v.(*schema.Set)).SecretsmanagerFilters()
 	}
 
 	if v, ok := d.GetOk("include_planned_deletion"); ok {
@@ -115,17 +105,16 @@ func dataSourceSecretsRead(d *schema.ResourceData, meta interface{}) error {
 		return fmt.Errorf("listing Secrets Manager Secrets: %w", err)
 	}
 
-	var names []string
-	// var arns []string
+	var arns, names []string
 
 	for _, r := range results {
+		arns = append(arns, aws.StringValue(r.ARN))
 		names = append(names, aws.StringValue(r.Name))
-		// arns = append(arns, aws.StringValue(r.ARN))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region)
+	d.Set("arns", arns)
 	d.Set("names", names)
-	// d.Set("arns", arns)
 
 	return nil
 }

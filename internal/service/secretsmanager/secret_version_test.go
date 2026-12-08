@@ -20,6 +20,7 @@ func TestAccSecretsManagerSecretVersion_basicString(t *testing.T) {
 	var version secretsmanager.GetSecretValueOutput
 	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
 	resourceName := "aws_secretsmanager_secret_version.test"
+	secretResourceName := "aws_secretsmanager_secret.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:          func() { acctest.PreCheck(t); testAccPreCheck(t) },
@@ -34,7 +35,8 @@ func TestAccSecretsManagerSecretVersion_basicString(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "secret_string", "test-string"),
 					resource.TestCheckResourceAttrSet(resourceName, "version_id"),
 					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "1"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "CLOUDCURRENT"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
+					resource.TestCheckResourceAttrPair(resourceName, "arn", secretResourceName, "arn"),
 				),
 			},
 			{
@@ -50,6 +52,7 @@ func TestAccSecretsManagerSecretVersion_base64Binary(t *testing.T) {
 	var version secretsmanager.GetSecretValueOutput
 	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
 	resourceName := "aws_secretsmanager_secret_version.test"
+	secretResourceName := "aws_secretsmanager_secret.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:          func() { acctest.PreCheck(t); testAccPreCheck(t) },
@@ -64,7 +67,8 @@ func TestAccSecretsManagerSecretVersion_base64Binary(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "secret_binary", verify.Base64Encode([]byte("test-binary"))),
 					resource.TestCheckResourceAttrSet(resourceName, "version_id"),
 					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "1"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "CLOUDCURRENT"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
+					resource.TestCheckResourceAttrPair(resourceName, "arn", secretResourceName, "arn"),
 				),
 			},
 			{
@@ -93,7 +97,7 @@ func TestAccSecretsManagerSecretVersion_versionStages(t *testing.T) {
 					testAccCheckSecretVersionExists(resourceName, &version),
 					resource.TestCheckResourceAttr(resourceName, "secret_string", "test-string"),
 					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "2"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "CLOUDCURRENT"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
 					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "one"),
 				),
 			},
@@ -103,7 +107,7 @@ func TestAccSecretsManagerSecretVersion_versionStages(t *testing.T) {
 					testAccCheckSecretVersionExists(resourceName, &version),
 					resource.TestCheckResourceAttr(resourceName, "secret_string", "test-string"),
 					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "2"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "CLOUDCURRENT"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
 					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "two"),
 				),
 			},
@@ -113,7 +117,7 @@ func TestAccSecretsManagerSecretVersion_versionStages(t *testing.T) {
 					testAccCheckSecretVersionExists(resourceName, &version),
 					resource.TestCheckResourceAttr(resourceName, "secret_string", "test-string"),
 					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "3"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "CLOUDCURRENT"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
 					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "one"),
 					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "two"),
 				),
@@ -201,7 +205,7 @@ func testAccCheckSecretVersionDestroy(s *terraform.State) error {
 			return nil
 		}
 
-		if len(output.VersionStages) == 1 && aws.StringValue(output.VersionStages[0]) == "CLOUDCURRENT" {
+		if len(output.VersionStages) == 1 && aws.StringValue(output.VersionStages[0]) == "AWSCURRENT" {
 			return nil
 		}
 
@@ -283,7 +287,7 @@ resource "aws_secretsmanager_secret_version" "test" {
   secret_id     = aws_secretsmanager_secret.test.id
   secret_string = "test-string"
 
-  version_stages = ["one", "CLOUDCURRENT"]
+  version_stages = ["one", "AWSCURRENT"]
 }
 `, rName)
 }
@@ -298,7 +302,7 @@ resource "aws_secretsmanager_secret_version" "test" {
   secret_id     = aws_secretsmanager_secret.test.id
   secret_string = "test-string"
 
-  version_stages = ["two", "CLOUDCURRENT"]
+  version_stages = ["two", "AWSCURRENT"]
 }
 `, rName)
 }
@@ -313,7 +317,7 @@ resource "aws_secretsmanager_secret_version" "test" {
   secret_id     = aws_secretsmanager_secret.test.id
   secret_string = "test-string"
 
-  version_stages = ["one", "two", "CLOUDCURRENT"]
+  version_stages = ["one", "two", "AWSCURRENT"]
 }
 `, rName)
 }
@@ -328,7 +332,7 @@ resource "aws_secretsmanager_secret_version" "test2" {
   secret_id     = aws_secretsmanager_secret.test.id
   secret_string = "second"
 
-  version_stages = ["two", "CLOUDCURRENT"]
+  version_stages = ["two", "AWSCURRENT"]
 }
 
 resource "aws_secretsmanager_secret_version" "test" {
@@ -352,7 +356,7 @@ resource "aws_secretsmanager_secret_version" "test2" {
   secret_id     = aws_secretsmanager_secret.test.id
   secret_string = "second"
 
-  version_stages = ["one", "two", "CLOUDCURRENT"]
+  version_stages = ["one", "two", "AWSCURRENT"]
 
   depends_on = [aws_secretsmanager_secret_version.test]
 }

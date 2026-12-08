@@ -55,12 +55,12 @@ The following arguments are supported:
 
 In addition to all arguments above, the following attributes are exported:
 
-* `id` - The unique identifier (UUID) of the secret.
-* `secret_id` - The unique identifier (UUID) of the secret.
+* `id` - The ARN of the secret.
+* `arn` - The ARN of the secret.
 
 ## Import
 
-Secrets Manager secret can be imported using `secret_id` (UUID) or `name`, e.g.,
+Secrets Manager secret can be imported using the secret's ARN or name, e.g.,
 
 ```
 $ terraform import aws_secretsmanager_secret.example example

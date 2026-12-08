@@ -27,10 +27,10 @@ func ResourceSecret() *schema.Resource {
 		},
 
 		Schema: map[string]*schema.Schema{
-			// "arn": {
-			// 	Type:     schema.TypeString,
-			// 	Computed: true,
-			// },
+			"arn": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"description": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -43,10 +43,6 @@ func ResourceSecret() *schema.Resource {
 			"kms_key_id": {
 				Type:     schema.TypeString,
 				Optional: true,
-			},
-			"secret_id": {
-				Type:     schema.TypeString,
-				Computed: true,
 			},
 			"name": {
 				Type:          schema.TypeString,
@@ -199,9 +195,7 @@ func resourceSecretCreate(d *schema.ResourceData, meta interface{}) error {
 		return fmt.Errorf("error creating Secrets Manager Secret: %w", err)
 	}
 
-	// sem returns SecretId (UUID) instead of ARN; use it as the resource ID.
-	d.SetId(aws.StringValue(output.SecretId))
-	d.Set("secret_id", output.SecretId)
+	d.SetId(aws.StringValue(output.ARN))
 
 	// if v, ok := d.GetOk("policy"); ok && v.(string) != "" && v.(string) != "{}" {
 	// 	policy, err := structure.NormalizeJsonString(v.(string))
@@ -285,12 +279,11 @@ func resourceSecretRead(d *schema.ResourceData, meta interface{}) error {
 
 	output := outputRaw.(*secretsmanager.DescribeSecretOutput)
 
-	// d.Set("arn", output.ARN)
+	d.Set("arn", output.ARN)
 	d.Set("description", output.Description)
 	d.Set("kms_key_id", output.KmsKeyId)
 	d.Set("name", output.Name)
 	d.Set("name_prefix", create.NamePrefixFromName(aws.StringValue(output.Name)))
-	d.Set("secret_id", output.SecretId)
 
 	// if err := d.Set("replica", flattenSecretReplicas(output.ReplicationStatus)); err != nil {
 	// 	return fmt.Errorf("error setting replica: %w", err)

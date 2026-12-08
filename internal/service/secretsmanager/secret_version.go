@@ -27,10 +27,10 @@ func ResourceSecretVersion() *schema.Resource {
 		},
 
 		Schema: map[string]*schema.Schema{
-			// "arn": {
-			// 	Type:     schema.TypeString,
-			// 	Computed: true,
-			// },
+			"arn": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"secret_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -164,7 +164,7 @@ func resourceSecretVersionRead(d *schema.ResourceData, meta interface{}) error {
 	d.Set("secret_string", output.SecretString)
 	d.Set("secret_binary", verify.Base64Encode(output.SecretBinary))
 	d.Set("version_id", output.VersionId)
-	// d.Set("arn", output.ARN)
+	d.Set("arn", output.ARN)
 
 	if err := d.Set("version_stages", flex.FlattenStringList(output.VersionStages)); err != nil {
 		return fmt.Errorf("error setting version_stages: %s", err)
@@ -202,9 +202,9 @@ func resourceSecretVersionUpdate(d *schema.ResourceData, meta interface{}) error
 	}
 
 	for _, stage := range stagesToRemove {
-		// InvalidRequestException: You cannot remove stage level CLOUDCURRENT without specifying target version id.
-		if stage.(string) == "CLOUDCURRENT" {
-			log.Printf("[INFO] Skipping removal of CLOUDCURRENT staging label for secret %q version %q", secretID, versionID)
+		// InvalidParameterException: You can only move staging label AWSCURRENT to a different secret version. It can’t be completely removed.
+		if stage.(string) == "AWSCURRENT" {
+			log.Printf("[INFO] Skipping removal of AWSCURRENT staging label for secret %q version %q", secretID, versionID)
 			continue
 		}
 		input := &secretsmanager.UpdateSecretVersionStageInput{
@@ -232,9 +232,9 @@ func resourceSecretVersionDelete(d *schema.ResourceData, meta interface{}) error
 
 	if v, ok := d.GetOk("version_stages"); ok {
 		for _, stage := range v.(*schema.Set).List() {
-			// InvalidRequestException: You cannot remove stage level CLOUDCURRENT without specifying target version id.
-			if stage.(string) == "CLOUDCURRENT" {
-				log.Printf("[WARN] Cannot remove CLOUDCURRENT staging label, which may leave the secret %q version %q active", secretID, versionID)
+			// InvalidParameterException: You can only move staging label AWSCURRENT to a different secret version. It can’t be completely removed.
+			if stage.(string) == "AWSCURRENT" {
+				log.Printf("[WARN] Cannot remove AWSCURRENT staging label, which may leave the secret %q version %q active", secretID, versionID)
 				continue
 			}
 			input := &secretsmanager.UpdateSecretVersionStageInput{
